@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Habit Tracker Pro</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-top">
+        <h2>HabitFlow</h2>
+        <button id="closeSidebar" class="icon-btn">✕</button>
+      </div>
+
+      <div class="sidebar-user profile-trigger" id="sidebarProfileCard" role="button" tabindex="0">
+        <img id="sidebarProfileImage" class="user-photo" src="" alt="Profile Photo" />
+        <div>
+          <p class="sidebar-label">Welcome</p>
+          <h3 id="sidebarUsername">User</h3>
+        </div>
+      </div>
+
+      <nav class="sidebar-menu">
+        <button id="menuDashboard" class="menu-item active">🏠 Dashboard</button>
+        <button id="menuAnalytics" class="menu-item">📊 Analytics</button>
+        <button id="menuCalendar" class="menu-item">🗓 Calendar</button>
+        <button id="menuTheme" class="menu-item">🌗 Toggle Theme</button>
+        <button id="sidebarLogoutBtn" class="menu-item logout-item">🚪 Logout</button>
+      </nav>
+    </aside>
+
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+    <main class="main-content">
+      <div class="container">
+        <div class="header-row">
+          <button id="menuToggle" class="menu-toggle">☰</button>
+          <h1>Habit Tracker</h1>
+        </div>
+
+        <div id="authSection" class="card">
+          <div class="tabs">
+            <button id="showLogin" class="active">Login</button>
+            <button id="showSignup">Sign Up</button>
+          </div>
+
+          <form id="loginForm">
+            <input id="loginEmail" type="email" placeholder="Email" required />
+            <input id="loginPassword" type="password" placeholder="Password" required />
+            <button type="submit">Login</button>
+          </form>
+
+          <form id="signupForm" class="hidden">
+            <input id="signupName" placeholder="Name" required />
+            <input id="signupEmail" type="email" placeholder="Email" required />
+            <input id="signupPassword" type="password" placeholder="Password" required />
+            <button type="submit">Create Account</button>
+          </form>
+        </div>
+
+        <div id="appSection" class="hidden">
+          <div class="topbar card">
+            <div>
+              <h2>Hello <span id="username"></span></h2>
+              <p>Track your daily habits smartly</p>
+            </div>
+            <button id="logoutBtn">Logout</button>
+          </div>
+
+          <!-- DASHBOARD -->
+          <section id="dashboardView">
+            <div class="datetime-grid">
+              <div class="card live-card">
+                <h3>Live Time</h3>
+                <p id="liveTime" class="live-time">--:--:--</p>
+                <p id="liveDate" class="live-date">--</p>
+              </div>
+
+              <div class="card live-card">
+                <h3>Today's Date</h3>
+                <input type="text" id="selectedDate" readonly />
+                <p class="small-note">આજની તારીખ auto દેખાશે, change નહીં થાય</p>
+              </div>
+            </div>
+
+            <div class="stats">
+              <div class="card stat">
+                <h3>Total</h3>
+                <p id="totalHabits">0</p>
+              </div>
+
+              <div class="card stat">
+                <h3>Completed</h3>
+                <p id="completedHabits">0</p>
+              </div>
+
+              <div class="card stat">
+                <h3>Pending</h3>
+                <p id="pendingHabits">0</p>
+              </div>
+
+              <div class="card stat">
+                <h3>Success</h3>
+                <p id="successRate">0%</p>
+              </div>
+
+              <div class="card stat">
+                <h3>Best Streak</h3>
+                <p id="bestStreak">0</p>
+              </div>
+            </div>
+
+            <div class="main-grid">
+              <div class="card">
+                <h3>Add Habit</h3>
+
+                <form id="habitForm">
+                  <input id="habitInput" placeholder="Example: Drink Water" required />
+                  <select id="habitCategory">
+                    <option value="Health">Health</option>
+                    <option value="Study">Study</option>
+                    <option value="Fitness">Fitness</option>
+                    <option value="Work">Work</option>
+                    <option value="Personal">Personal</option>
+                  </select>
+                  <input id="habitReminder" type="time" />
+                  <button type="submit">Add Habit</button>
+                </form>
+
+                <div class="progress-wrap">
+                  <div class="progressTop">
+                    <span>Today's Progress</span>
+                    <span id="progressText">0%</span>
+                  </div>
+
+                  <div class="progressBar">
+                    <div id="progressFill"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="section-head">
+                  <h3>Your Habits</h3>
+                  <select id="filterCategory">
+                    <option value="All">All Categories</option>
+                    <option value="Health">Health</option>
+                    <option value="Study">Study</option>
+                    <option value="Fitness">Fitness</option>
+                    <option value="Work">Work</option>
+                    <option value="Personal">Personal</option>
+                  </select>
+                </div>
+                <ul id="habitList"></ul>
+              </div>
+            </div>
+
+            <div class="card chartPanel">
+              <h3>Today's Chart</h3>
+              <canvas id="habitChart"></canvas>
+            </div>
+          </section>
+
+          <!-- PROFILE -->
+          <section id="profileView" class="hidden">
+            <div class="card profile-card">
+              <h3>Profile Settings</h3>
+
+              <div class="profile-grid">
+                <div class="profile-photo-box">
+                  <img id="profilePreview" class="profile-preview" src="" alt="Profile Preview" />
+                  <input type="file" id="profilePhotoInput" accept="image/*" />
+                </div>
+
+                <form id="profileForm" class="profile-form">
+                  <input type="text" id="profileNameInput" placeholder="Enter your name" />
+                  <button type="submit">Save Profile</button>
+                </form>
+              </div>
+            </div>
+          </section>
+
+          <!-- ANALYTICS -->
+          <section id="analyticsView" class="hidden">
+            <div class="analytics-grid-top">
+              <div class="card chartCard large-card">
+                <h3>Overall Completion</h3>
+                <canvas id="analyticsDoughnutChart"></canvas>
+              </div>
+
+              <div class="card chartCard large-card">
+                <h3>Last 7 Days Activity</h3>
+                <canvas id="analyticsBarChart"></canvas>
+              </div>
+            </div>
+
+            <div class="analytics-grid-bottom">
+              <div class="card chartCard">
+                <h3>Completed vs Pending Trend</h3>
+                <canvas id="analyticsLineChart"></canvas>
+              </div>
+
+              <div class="card activity-card">
+                <h3>Recent Activity</h3>
+                <div id="recentActivityList" class="recent-activity-list"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- CALENDAR -->
+          <section id="calendarView" class="hidden">
+            <div class="card calendar-card">
+              <div class="calendar-head">
+                <button id="prevMonthBtn">←</button>
+                <h3 id="calendarMonthTitle">Month</h3>
+                <button id="nextMonthBtn">→</button>
+              </div>
+
+              <div class="calendar-weekdays">
+                <div>Sun</div>
+                <div>Mon</div>
+                <div>Tue</div>
+                <div>Wed</div>
+                <div>Thu</div>
+                <div>Fri</div>
+                <div>Sat</div>
+              </div>
+
+              <div id="calendarGrid" class="calendar-grid"></div>
+            </div>
+
+            <div class="card">
+              <h3>Selected Day Summary</h3>
+              <div id="calendarDaySummary" class="calendar-summary">Date select કરો.</div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
